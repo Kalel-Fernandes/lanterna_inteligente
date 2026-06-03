@@ -11,6 +11,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       // título Lanterna Inteligente
       title: 'Lanterna Inteligente',
       theme: ThemeData(
@@ -24,6 +25,7 @@ class MainApp extends StatelessWidget {
           //brilho escuro
           brightness: Brightness.dark,
         ),
+        scaffoldBackgroundColor: Color(0xFF0D0D0D),
         appBarTheme: AppBarTheme(
           //cor de fundo 1A1A1A
           backgroundColor: AppCores.cinzaEscuro,
@@ -35,12 +37,12 @@ class MainApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
-      home: const LanternaScreen(),
+      home: const PermissionWrapper(),
     );
   }
 }
 class AppCores{
-  // static const amarelo = FFD700 //Mantenha o padrão desta linha
+  // static const amarelo = FFD700
   static const amarelo = Color(0xFFFFD700);
   // cinzaEscuro 1A1A1A
   static const cinzaEscuro = Color(0xFF1A1A1A);
@@ -56,6 +58,44 @@ class AppCores{
   static const verde = Color(0xFF66BB6A);
   // roxo AB47BC
   static const roxo = Color(0xFFAB47BC);
+}
+
+class PermissionWrapper extends StatefulWidget{
+  const PermissionWrapper({super.key});
+  @override
+  State<PermissionWrapper> createState() => _PermissionWrapper();
+}
+
+class _PermissionWrapperextends State<PermissionWrapper> with WidgetsBindingObserver{
+  PermissionStatus _status = PermissionStatus.denied;
+  bool _verificando = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _verificar();
+  }
+  @override
+  void dispose() {
+    super.dispose();
+    WidgetsBinding.instance.addObserver(this);
+  }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state == AppLifecycleState.resumed) _verificar();
+  }
+
+  Future<void> _verificar() async {
+    setState(() => _verificando = true);
+    final s = await Permission.camera.status;
+    setState(() {_status = s; _verificando = false; });
+  }
+  Future<void> _solicitar() async {
+    setState(() => _verificando = true);
+    final s = await Permission.camera.status;
+    setState(() {_status = s; _verificando = false; });
+  }
 }
 
 class LanternaScreen extends StatefulWidget{
